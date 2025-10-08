@@ -58,3 +58,62 @@ LEFT JOIN Gold.dim_customer c
 ON        S.customer_key = C.customer_key
 GROUP BY c.counrty
 ORDER BY total_quantity DESC
+
+--What is the best selling item(highest revevue)
+SELECT
+    category,
+     product_name,
+     sum(sl.sale_amount) AS total_revenue
+FROM Gold.sales sl 
+left JOIN Gold.dim_products pr
+ON         pr.product_key= sl.product_key
+GROUP BY pr.product_name
+ORDER BY total_revenue DESC
+
+-- What product line is ordered most
+SELECT
+    category,
+     product_line,
+     COUNT(product_id) AS product,
+     SUM(sale_amount) AS total_average
+FROM Gold.sales sl 
+left JOIN Gold.dim_products pr
+ON         pr.product_key= sl.product_key
+GROUP BY pr.product_line
+ORDER BY total_average DESC
+
+-- Best selling item in each category
+SELECT TOP 1
+    category category,
+    product_name  product_name,
+    ROW_NUMBER() OVER(ORDER BY sum(sl.sale_amount) DESC) AS total_revenue
+FROM Gold.sales sl 
+left JOIN Gold.dim_products pr
+ON         pr.product_key= sl.product_key
+WHERE category = 'Clothing'
+GROUP BY product_name, category
+
+union all
+SELECT TOP 1
+    category,
+     product_name,
+    ROW_NUMBER() OVER(ORDER BY SUM(sale_amount)) AS total_revenue
+FROM Gold.sales sl 
+left JOIN Gold.dim_products pr
+ON         pr.product_key= sl.product_key
+WHERE category = 'Bikes'
+GROUP BY product_name, category
+
+UNION ALL
+SELECT TOP 1
+    category,
+     product_name,
+     ROW_NUMBER() OVER(ORDER BY sum(sl.sale_amount) DESC) AS total_revenue
+FROM Gold.sales sl 
+left JOIN Gold.dim_products pr
+ON         pr.product_key= sl.product_key
+WHERE category = 'Accessories'
+GROUP BY product_name, category
+
+
+-- Best customer from 
