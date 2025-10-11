@@ -29,6 +29,8 @@ UNION ALL
 
 SELECT 'total_customers_with_order', COUNT(DISTINCT customer_key)   FROM Gold.sales
 
+SELECT * FROM Gold.sales WHERE quantity = 2
+
 /*
 [
   {
